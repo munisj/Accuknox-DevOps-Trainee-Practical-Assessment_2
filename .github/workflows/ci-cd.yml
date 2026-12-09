@@ -40,7 +40,10 @@ jobs:
   deploy:
     name: Deploy to Kubernetes
     needs: build-and-push
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -56,7 +59,7 @@ jobs:
 
       - name: Apply Kubernetes manifests
         run: |
-          sed -i "s|YOUR_DOCKERHUB_USERNAME/wisecow:latest|${{ env.IMAGE_NAME }}:${{ github.sha }}|g" k8s/deployment.yaml
+          sed -i "s|muni0/wisecow:latest|${{ env.IMAGE_NAME }}:${{ github.sha }}|g" k8s/deployment.yaml
           kubectl apply -f k8s/deployment.yaml
           kubectl apply -f k8s/service.yaml
           kubectl apply -f k8s/ingress-tls.yaml
@@ -64,3 +67,4 @@ jobs:
       - name: Verify rollout
         run: |
           kubectl rollout status deployment/wisecow-deployment --timeout=120s
+
