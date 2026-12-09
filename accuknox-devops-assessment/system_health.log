@@ -1,4 +1,0 @@
-2026-12-09 18:32:48,378 [INFO] Health Check (2026-12-09 18:32:48): CPU=0.0%, Memory=10.5%, Disk(/)=0.8%, Processes=1
-2026-12-09 18:32:48,380 [INFO] All system metrics are within normal thresholds.
-2026-12-09 18:32:52,780 [INFO] Health Check (2026-12-09 18:32:52): CPU=0.17%, Memory=10.44%, Disk(/)=0.8%, Processes=1
-2026-12-09 18:32:52,781 [WARNING] ALERT: HIGH MEMORY USAGE: 10.44% > 1.0%
