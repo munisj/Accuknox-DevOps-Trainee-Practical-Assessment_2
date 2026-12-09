@@ -1,4 +1,4 @@
-name: Wisecow CI/CD
+﻿name: Wisecow CI/CD
 
 on:
   push:
@@ -43,7 +43,7 @@ jobs:
     runs-on: self-hosted
     defaults:
       run:
-        shell: bash
+        shell: powershell
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -52,14 +52,15 @@ jobs:
         uses: azure/setup-kubectl@v4
 
       - name: Configure kubeconfig
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
         run: |
-          mkdir -p "$HOME/.kube"
-          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > "$HOME/.kube/config"
-          chmod 600 "$HOME/.kube/config"
+          New-Item -ItemType Directory -Force -Path "$HOME\.kube" | Out-Null
+          [IO.File]::WriteAllBytes("$HOME\.kube\config", [Convert]::FromBase64String($env:KUBE_CONFIG))
 
       - name: Apply Kubernetes manifests
         run: |
-          sed -i "s|muni0/wisecow:latest|${{ env.IMAGE_NAME }}:${{ github.sha }}|g" k8s/deployment.yaml
+          (Get-Content k8s/deployment.yaml) -replace 'muni0/wisecow:latest', "$($env:IMAGE_NAME):$($env:GITHUB_SHA)" | Set-Content k8s/deployment.yaml
           kubectl apply -f k8s/deployment.yaml
           kubectl apply -f k8s/service.yaml
           kubectl apply -f k8s/ingress-tls.yaml
@@ -67,4 +68,3 @@ jobs:
       - name: Verify rollout
         run: |
           kubectl rollout status deployment/wisecow-deployment --timeout=120s
-
